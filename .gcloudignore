@@ -1,0 +1,19 @@
+# Ignore VCS, local env, caches, and build bloat while keeping node_modules/ and .next/ for --no-build
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/cache/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+README.md
