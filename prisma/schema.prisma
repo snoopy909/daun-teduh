@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  DIPROSES
+  DIKIRIM
+  SELESAI
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  latinName   String
+  description String
+  price       Int
+  stock       Int         @default(10)
+  imageUrl    String
+  category    String      @default("Indoor") // "Indoor" | "Outdoor"
+  lightLevel  String      @default("Medium") // "Low" | "Medium" | "Bright"
+  watering    String
+  humidity    String
+  soilMix     String
+  difficulty  String      @default("Mudah") // "Mudah" | "Sedang" | "Menengah"
+  petFriendly Boolean     @default(false)
+  featured    Boolean     @default(false)
+  potSize     String      @default("Pot Terakota 15 cm")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+
+  @@index([category])
+  @@index([lightLevel])
+  @@index([petFriendly])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  orderCode    String      @unique
+  customerName String
+  whatsapp     String
+  address      String
+  notes        String?
+  totalAmount  Int
+  status       OrderStatus @default(PENDING)
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String
+  price       Int
+  quantity    Int
+
+  @@index([orderId])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ChatHistory {
+  id           String   @id @default(cuid())
+  sessionId    String
+  role         String
+  message      String
+  usedFallback Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([sessionId])
+  @@index([createdAt])
+}

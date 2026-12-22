@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #f8f7f3;
+    color: #1f2933;
+  }
+
+  body {
+    background-color: #f8f7f3;
+    color: #1f2933;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #d8e2dc;
+    color: #1b4332;
+  }
+}
+
+/* Custom subtle botanical scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f8f7f3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c6d4cc;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #52796f;
+}
+
+/* Range input styling for budget filter */
+input[type='range'].botanical-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #d8e2dc;
+  outline: none;
+}
+
+input[type='range'].botanical-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1b4332;
+  border: 2px solid #f8f7f3;
+  box-shadow: 0 2px 6px rgba(27, 67, 50, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].botanical-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].botanical-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1b4332;
+  border: 2px solid #f8f7f3;
+  box-shadow: 0 2px 6px rgba(27, 67, 50, 0.25);
+  cursor: pointer;
+}
