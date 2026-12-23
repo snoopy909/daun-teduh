@@ -1,0 +1,143 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection products (ID: productId) -> fields: id (string <= 100, immutable), name (string <= 120), slug (string <= 160), latinName (string <= 140), description (string <= 1200), price (number >= 5000 && <= 50000000), stock (number >= 0 && <= 10000), imageUrl (https URL <= 2048), category ('Indoor'|'Outdoor'), lightLevel ('Low'|'Medium'|'Bright'), watering (string <= 120), humidity (string <= 120), soilMix (string <= 200), difficulty ('Mudah'|'Sedang'|'Menengah'), petFriendly (bool), featured (bool), potSize (string <= 80), createdAt (string <= 64, immutable), updatedAt (string <= 64)
+// - Collection orders (ID: orderId) -> fields: id (string <= 100, immutable), orderCode (string <= 40, immutable), customerName (string <= 100), whatsapp (string <= 30), address (string <= 500), notes (string <= 300 or null, optional), totalAmount (number > 0 && <= 500000000), status ('PENDING'|'DIPROSES'|'DIKIRIM'|'SELESAI'), items (list <= 50), createdAt (string <= 64, immutable), updatedAt (string <= 64)
+// - Collection chatHistory (ID: chatId) -> fields: id (string <= 100, immutable), sessionId (string <= 120, immutable), role ('user'|'assistant', immutable), message (string <= 4000), usedFallback (bool), createdAt (string <= 64, immutable)
+//
+// Access Matrix (All storefront traffic is served through Next.js Cloud Run backend using server ADC; client SDK access is strictly locked down):
+// - products: get/list/create/update/delete -> verified studio admin only (isAdmin()); all other client principals denied.
+// - orders (contains customer PII): get/list/create/update/delete -> verified studio admin only (isAdmin()); all other client principals denied.
+// - chatHistory: get/list/create/delete -> verified studio admin only (isAdmin()); update -> denied (immutable log); all other client principals denied.
+// - default catch-all -> deny all.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'idzalmunarfa12@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() >= 10 && url.size() <= 2048 && url.matches("^https://.*");
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+          'id', 'name', 'slug', 'latinName', 'description', 'price', 'stock',
+          'imageUrl', 'category', 'lightLevel', 'watering', 'humidity',
+          'soilMix', 'difficulty', 'petFriendly', 'featured', 'potSize',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'slug', 'latinName', 'description', 'price', 'stock',
+          'imageUrl', 'category', 'lightLevel', 'watering', 'humidity',
+          'soilMix', 'difficulty', 'petFriendly', 'featured', 'potSize',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id == productId
+        && isNonEmptyString(data.id, 100)
+        && isNonEmptyString(data.name, 120)
+        && isNonEmptyString(data.slug, 160)
+        && isNonEmptyString(data.latinName, 140)
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1200
+        && data.price is number && data.price >= 5000 && data.price <= 50000000
+        && data.stock is number && data.stock >= 0 && data.stock <= 10000
+        && isValidHttpsUrl(data.imageUrl)
+        && data.category in ['Indoor', 'Outdoor']
+        && data.lightLevel in ['Low', 'Medium', 'Bright']
+        && isNonEmptyString(data.watering, 120)
+        && isNonEmptyString(data.humidity, 120)
+        && isNonEmptyString(data.soilMix, 200)
+        && data.difficulty in ['Mudah', 'Sedang', 'Menengah']
+        && data.petFriendly is bool
+        && data.featured is bool
+        && isNonEmptyString(data.potSize, 80)
+        && isNonEmptyString(data.createdAt, 64)
+        && isNonEmptyString(data.updatedAt, 64);
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'orderCode', 'customerName', 'whatsapp', 'address',
+          'totalAmount', 'status', 'items', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderCode', 'customerName', 'whatsapp', 'address',
+          'notes', 'totalAmount', 'status', 'items', 'createdAt', 'updatedAt'
+        ])
+        && data.id == orderId
+        && isNonEmptyString(data.id, 100)
+        && isNonEmptyString(data.orderCode, 40)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.whatsapp is string && data.whatsapp.size() >= 9 && data.whatsapp.size() <= 30
+        && data.address is string && data.address.size() >= 10 && data.address.size() <= 500
+        && (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 300))
+        && data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 500000000
+        && data.status in ['PENDING', 'DIPROSES', 'DIKIRIM', 'SELESAI']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && isNonEmptyString(data.createdAt, 64)
+        && isNonEmptyString(data.updatedAt, 64);
+    }
+
+    function isValidChatHistory(data, chatId) {
+      return data.keys().hasAll([
+          'id', 'sessionId', 'role', 'message', 'usedFallback', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'sessionId', 'role', 'message', 'usedFallback', 'createdAt'
+        ])
+        && data.id == chatId
+        && isNonEmptyString(data.id, 100)
+        && isNonEmptyString(data.sessionId, 120)
+        && data.role in ['user', 'assistant']
+        && isNonEmptyString(data.message, 4000)
+        && data.usedFallback is bool
+        && isNonEmptyString(data.createdAt, 64);
+    }
+
+    match /products/{productId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidProduct(request.resource.data, productId);
+      allow update: if isAdmin()
+        && isValidProduct(request.resource.data, productId)
+        && areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidOrder(request.resource.data, orderId)
+        && request.resource.data.status == 'PENDING';
+      allow update: if isAdmin()
+        && isValidOrder(request.resource.data, orderId)
+        && areImmutableFieldsUnchanged(['id', 'orderCode', 'customerName', 'whatsapp', 'address', 'notes', 'totalAmount', 'items', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /chatHistory/{chatId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidChatHistory(request.resource.data, chatId);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -14,6 +14,7 @@
   "dependencies": {
     "@fontsource/playfair-display": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@google-cloud/firestore": "^9.4.1",
     "@google/genai": "^1.0.0",
     "@prisma/client": "^6.6.0",
     "bcryptjs": "^2.4.3",

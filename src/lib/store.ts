@@ -1,8 +1,12 @@
 import crypto from 'crypto';
+import type { Firestore } from '@google-cloud/firestore';
 import type { OrderDTO, OrderStatusType, ProductDTO } from '@/types';
 import { INITIAL_PRODUCTS } from '@/lib/initial-products';
 import { getPrismaClient } from '@/lib/prisma';
+import { getFirestoreClient, markFirestoreUnavailable } from '@/lib/firestore';
 import { generateOrderCode, slugify } from '@/lib/format';
+
+export type StorageMode = 'database' | 'firestore' | 'memory';
 
 interface MemoryStore {
   products: ProductDTO[];
@@ -19,17 +23,11 @@ interface MemoryStore {
 
 const globalForStore = globalThis as unknown as {
   __daunTeduhMemoryStore?: MemoryStore;
+  __daunTeduhFirestoreSeedPromise?: Promise<void>;
 };
 
-function createInitialMemoryStore(): MemoryStore {
-  const now = new Date().toISOString();
-  const products: ProductDTO[] = INITIAL_PRODUCTS.map((p) => ({
-    ...p,
-    createdAt: now,
-    updatedAt: now,
-  }));
-
-  const orders: OrderDTO[] = [
+function createSampleOrders(): OrderDTO[] {
+  return [
     {
       id: 'ord-sample-1',
       orderCode: 'DT-261222-1042',
@@ -87,8 +85,17 @@ function createInitialMemoryStore(): MemoryStore {
       updatedAt: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
     },
   ];
+}
 
-  return { products, orders, chatLogs: [] };
+function createInitialMemoryStore(): MemoryStore {
+  const now = new Date().toISOString();
+  const products: ProductDTO[] = INITIAL_PRODUCTS.map((p) => ({
+    ...p,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  return { products, orders: createSampleOrders(), chatLogs: [] };
 }
 
 function getMemoryStore(): MemoryStore {
@@ -98,15 +105,65 @@ function getMemoryStore(): MemoryStore {
   return globalForStore.__daunTeduhMemoryStore;
 }
 
-export async function getStorageMode(): Promise<'database' | 'memory'> {
-  const prisma = getPrismaClient();
-  if (!prisma) return 'memory';
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    return 'database';
-  } catch {
-    return 'memory';
+async function ensureFirestoreSeeded(db: Firestore): Promise<void> {
+  if (!globalForStore.__daunTeduhFirestoreSeedPromise) {
+    globalForStore.__daunTeduhFirestoreSeedPromise = (async () => {
+      const existingProducts = await db.collection('products').limit(1).get();
+      if (!existingProducts.empty) {
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const batch = db.batch();
+      for (const product of INITIAL_PRODUCTS) {
+        const docRef = db.collection('products').doc(product.id);
+        batch.set(docRef, {
+          ...product,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      const existingOrders = await db.collection('orders').limit(1).get();
+      if (existingOrders.empty) {
+        for (const order of createSampleOrders()) {
+          const orderRef = db.collection('orders').doc(order.id);
+          batch.set(orderRef, order);
+        }
+      }
+
+      await batch.commit();
+    })().catch((err) => {
+      globalForStore.__daunTeduhFirestoreSeedPromise = undefined;
+      throw err;
+    });
   }
+
+  return globalForStore.__daunTeduhFirestoreSeedPromise;
+}
+
+export async function getStorageMode(): Promise<StorageMode> {
+  const prisma = getPrismaClient();
+  if (prisma) {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return 'database';
+    } catch {
+      // fall through to Firestore
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await db.collection('products').limit(1).get();
+      return 'firestore';
+    } catch {
+      markFirestoreUnavailable();
+    }
+  }
+
+  return 'memory';
 }
 
 export async function listProducts(): Promise<ProductDTO[]> {
@@ -122,11 +179,30 @@ export async function listProducts(): Promise<ProductDTO[]> {
         updatedAt: row.updatedAt.toISOString(),
       }));
     } catch (error) {
-      console.warn('[Store] Database unavailable, falling back to memory store:', error);
+      console.warn('[Store] Prisma unavailable in listProducts:', error);
     }
   }
 
-  return [...getMemoryStore().products].sort((a, b) => Number(b.featured) - Number(a.featured));
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const snapshot = await db.collection('products').get();
+      const rows = snapshot.docs.map((doc) => doc.data() as ProductDTO);
+      return rows.sort((a, b) => {
+        const featDiff = Number(b.featured) - Number(a.featured);
+        if (featDiff !== 0) return featDiff;
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in listProducts, using memory fallback:', error);
+      markFirestoreUnavailable();
+    }
+  }
+
+  return [...getMemoryStore().products].sort(
+    (a, b) => Number(b.featured) - Number(a.featured)
+  );
 }
 
 export async function findProductById(id: string): Promise<ProductDTO | null> {
@@ -141,7 +217,20 @@ export async function findProductById(id: string): Promise<ProductDTO | null> {
         updatedAt: row.updatedAt.toISOString(),
       };
     } catch (error) {
-      console.warn('[Store] Database unavailable in findProductById:', error);
+      console.warn('[Store] Prisma unavailable in findProductById:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const doc = await db.collection('products').doc(id).get();
+      if (!doc.exists) return null;
+      return doc.data() as ProductDTO;
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in findProductById:', error);
+      markFirestoreUnavailable();
     }
   }
 
@@ -186,7 +275,7 @@ export async function createProductRecord(input: CreateProductInput): Promise<Pr
         updatedAt: created.updatedAt.toISOString(),
       };
     } catch (error) {
-      console.warn('[Store] Database unavailable in createProductRecord:', error);
+      console.warn('[Store] Prisma unavailable in createProductRecord:', error);
     }
   }
 
@@ -198,6 +287,19 @@ export async function createProductRecord(input: CreateProductInput): Promise<Pr
     createdAt: now,
     updatedAt: now,
   };
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      await db.collection('products').doc(product.id).set(product);
+      return product;
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in createProductRecord:', error);
+      markFirestoreUnavailable();
+    }
+  }
+
   getMemoryStore().products.unshift(product);
   return product;
 }
@@ -222,7 +324,27 @@ export async function updateProductRecord(
         updatedAt: updated.updatedAt.toISOString(),
       };
     } catch (error) {
-      console.warn('[Store] Database unavailable in updateProductRecord:', error);
+      console.warn('[Store] Prisma unavailable in updateProductRecord:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const docRef = db.collection('products').doc(id);
+      const snap = await docRef.get();
+      if (!snap.exists) return null;
+      const updated: ProductDTO = {
+        ...(snap.data() as ProductDTO),
+        ...input,
+        updatedAt: new Date().toISOString(),
+      };
+      await docRef.set(updated);
+      return updated;
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in updateProductRecord:', error);
+      markFirestoreUnavailable();
     }
   }
 
@@ -247,7 +369,22 @@ export async function deleteProductRecord(id: string): Promise<boolean> {
       await prisma.product.delete({ where: { id } });
       return true;
     } catch (error) {
-      console.warn('[Store] Database unavailable in deleteProductRecord:', error);
+      console.warn('[Store] Prisma unavailable in deleteProductRecord:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const docRef = db.collection('products').doc(id);
+      const snap = await docRef.get();
+      if (!snap.exists) return false;
+      await docRef.delete();
+      return true;
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in deleteProductRecord:', error);
+      markFirestoreUnavailable();
     }
   }
 
@@ -286,7 +423,22 @@ export async function listOrders(): Promise<OrderDTO[]> {
         updatedAt: row.updatedAt.toISOString(),
       }));
     } catch (error) {
-      console.warn('[Store] Database unavailable in listOrders:', error);
+      console.warn('[Store] Prisma unavailable in listOrders:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const snapshot = await db.collection('orders').get();
+      const rows = snapshot.docs.map((doc) => doc.data() as OrderDTO);
+      return rows.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in listOrders:', error);
+      markFirestoreUnavailable();
     }
   }
 
@@ -387,7 +539,83 @@ export async function createOrderRecord(input: CreateOrderInput): Promise<OrderD
       ) {
         throw error;
       }
-      console.warn('[Store] Database unavailable in createOrderRecord:', error);
+      console.warn('[Store] Prisma unavailable in createOrderRecord:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const order = await db.runTransaction(async (tx) => {
+        const now = new Date().toISOString();
+        const productRefs = input.items.map((item) =>
+          db.collection('products').doc(item.productId)
+        );
+        const productSnaps = await Promise.all(productRefs.map((ref) => tx.get(ref)));
+
+        const resolved: { ref: FirebaseFirestore.DocumentReference; product: ProductDTO; quantity: number }[] = [];
+        for (let i = 0; i < input.items.length; i++) {
+          const snap = productSnaps[i];
+          if (!snap.exists) {
+            throw new Error(`Produk dengan ID ${input.items[i].productId} tidak ditemukan.`);
+          }
+          const product = snap.data() as ProductDTO;
+          const qty = input.items[i].quantity;
+          if (product.stock < qty) {
+            throw new Error(`Stok ${product.name} tidak mencukupi (tersisa ${product.stock}).`);
+          }
+          resolved.push({ ref: productRefs[i], product, quantity: qty });
+        }
+
+        const orderItems = resolved.map(({ ref, product, quantity }) => {
+          tx.update(ref, {
+            stock: product.stock - quantity,
+            updatedAt: now,
+          });
+          return {
+            id: `oi-${crypto.randomBytes(4).toString('hex')}`,
+            productId: product.id,
+            productName: product.name,
+            price: product.price,
+            quantity,
+          };
+        });
+
+        const totalAmount = orderItems.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        );
+
+        const orderId = `ord-${crypto.randomBytes(6).toString('hex')}`;
+        const newOrder: OrderDTO = {
+          id: orderId,
+          orderCode,
+          customerName: input.customerName,
+          whatsapp: input.whatsapp,
+          address: input.address,
+          notes: input.notes ?? null,
+          totalAmount,
+          status: 'PENDING',
+          items: orderItems,
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        tx.set(db.collection('orders').doc(orderId), newOrder);
+        return newOrder;
+      });
+
+      return order;
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        (error.message.includes('tidak ditemukan') || error.message.includes('tidak mencukupi'))
+      ) {
+        throw error;
+      }
+      console.warn('[Store] Firestore unavailable in createOrderRecord:', error);
+      markFirestoreUnavailable();
     }
   }
 
@@ -471,7 +699,27 @@ export async function updateOrderStatusRecord(
         updatedAt: updated.updatedAt.toISOString(),
       };
     } catch (error) {
-      console.warn('[Store] Database unavailable in updateOrderStatusRecord:', error);
+      console.warn('[Store] Prisma unavailable in updateOrderStatusRecord:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      await ensureFirestoreSeeded(db);
+      const docRef = db.collection('orders').doc(id);
+      const snap = await docRef.get();
+      if (!snap.exists) return null;
+      const updated: OrderDTO = {
+        ...(snap.data() as OrderDTO),
+        status,
+        updatedAt: new Date().toISOString(),
+      };
+      await docRef.set(updated);
+      return updated;
+    } catch (error) {
+      console.warn('[Store] Firestore unavailable in updateOrderStatusRecord:', error);
+      markFirestoreUnavailable();
     }
   }
 
@@ -510,7 +758,38 @@ export async function logChatExchange(params: {
       });
       return;
     } catch (error) {
-      console.warn('[Store] Skipping DB chat log (fallback mode):', error);
+      console.warn('[Store] Skipping Prisma chat log:', error);
+    }
+  }
+
+  const db = getFirestoreClient();
+  if (db) {
+    try {
+      const now = new Date().toISOString();
+      const userId = `chat-${crypto.randomBytes(6).toString('hex')}`;
+      const botId = `chat-${crypto.randomBytes(6).toString('hex')}`;
+      const batch = db.batch();
+      batch.set(db.collection('chatHistory').doc(userId), {
+        id: userId,
+        sessionId: params.sessionId,
+        role: 'user',
+        message: params.userMessage,
+        usedFallback: false,
+        createdAt: now,
+      });
+      batch.set(db.collection('chatHistory').doc(botId), {
+        id: botId,
+        sessionId: params.sessionId,
+        role: 'assistant',
+        message: params.assistantReply,
+        usedFallback: params.usedFallback,
+        createdAt: now,
+      });
+      await batch.commit();
+      return;
+    } catch (error) {
+      console.warn('[Store] Skipping Firestore chat log:', error);
+      markFirestoreUnavailable();
     }
   }
 

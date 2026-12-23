@@ -79,7 +79,7 @@ const ORDER_STATUSES: OrderStatusType[] = ['PENDING', 'DIPROSES', 'DIKIRIM', 'SE
 export default function AdminDashboardClient() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [user, setUser] = useState<AdminUserInfo | null>(null);
-  const [storageMode, setStorageMode] = useState<'database' | 'memory'>('memory');
+  const [storageMode, setStorageMode] = useState<'database' | 'firestore' | 'memory'>('memory');
 
   // Login form
   const [email, setEmail] = useState('admin@daunteduh.id');
@@ -443,13 +443,17 @@ export default function AdminDashboardClient() {
           <div className="flex items-center gap-2.5">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                storageMode === 'database'
+                storageMode === 'database' || storageMode === 'firestore'
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-amber-100 text-amber-800'
               }`}
             >
               <Database className="h-3.5 w-3.5" />
-              {storageMode === 'database' ? 'PostgreSQL Aktif' : 'Mode Fallback Memori'}
+              {storageMode === 'database'
+                ? 'PostgreSQL Aktif'
+                : storageMode === 'firestore'
+                ? 'Firestore Enterprise Aktif'
+                : 'Mode Fallback Memori'}
             </span>
 
             <Link

@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Curated houseplant item in the Daun Teduh Botanical Studio catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "latinName": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 2048 },
+        "category": { "type": "string", "maxLength": 30 },
+        "lightLevel": { "type": "string", "maxLength": 30 },
+        "watering": { "type": "string", "maxLength": 120 },
+        "humidity": { "type": "string", "maxLength": 120 },
+        "soilMix": { "type": "string", "maxLength": 200 },
+        "difficulty": { "type": "string", "maxLength": 30 },
+        "petFriendly": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "potSize": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "latinName",
+        "description",
+        "price",
+        "stock",
+        "imageUrl",
+        "category",
+        "lightLevel",
+        "watering",
+        "humidity",
+        "soilMix",
+        "difficulty",
+        "petFriendly",
+        "featured",
+        "potSize",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order submitted from storefront checkout containing delivery PII and purchased plant items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "orderCode": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 20 },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "orderCode",
+        "customerName",
+        "whatsapp",
+        "address",
+        "totalAmount",
+        "status",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatHistory": {
+      "title": "ChatHistory",
+      "description": "AI Plant Assistant conversation exchange persisted for studio diagnostics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "sessionId": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 20 },
+        "message": { "type": "string", "maxLength": 4000 },
+        "usedFallback": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "sessionId", "role", "message", "usedFallback", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Daun Teduh houseplant catalog items managed by server backend and verified studio admin."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Private customer orders containing delivery PII, managed by server backend and verified studio admin."
+    },
+    "/chatHistory/{chatId}": {
+      "schema": "ChatHistory",
+      "description": "AI chatbot conversation history entries managed by server backend and verified studio admin."
+    }
+  }
+}
