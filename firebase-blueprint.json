@@ -2,7 +2,7 @@
   "entities": {
     "Product": {
       "title": "Product",
-      "description": "Curated houseplant item in the Daun Teduh Botanical Studio catalog.",
+      "description": "Curated houseplant item in the ZARAWANA Botanical Studio catalog.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 100 },
@@ -95,7 +95,7 @@
   "firestore": {
     "/products/{productId}": {
       "schema": "Product",
-      "description": "Daun Teduh houseplant catalog items managed by server backend and verified studio admin."
+      "description": "ZARAWANA houseplant catalog items managed by server backend and verified studio admin."
     },
     "/orders/{orderId}": {
       "schema": "Order",

@@ -74,7 +74,7 @@ export default function HeroSection({
             variants={itemVariants}
             className="text-xs font-semibold uppercase tracking-[0.26em] text-sage"
           >
-            Daun Teduh • Botanical Studio
+            ZARAWANA • Botanical Studio
           </motion.p>
 
           <motion.h1
@@ -171,7 +171,7 @@ export default function HeroSection({
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-t-[9rem] border border-forest/10 bg-sage-light/40 shadow-botanical-lg">
               <Image
                 src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=900&q=80"
-                alt="Monstera Deliciosa dalam pot studio Daun Teduh"
+                alt="Monstera Deliciosa dalam pot studio ZARAWANA"
                 fill
                 priority
                 sizes="(max-width: 1024px) 90vw, 520px"

@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { getPrismaClient } from '@/lib/prisma';
 
-export const ADMIN_COOKIE_NAME = 'daun_teduh_admin_session';
+export const ADMIN_COOKIE_NAME = 'zarawana_admin_session';
 
 export interface AdminSessionPayload {
   email: string;
@@ -15,7 +15,7 @@ export interface AdminSessionPayload {
 function getAdminSecret(): string {
   return (
     process.env.ADMIN_SECRET?.trim() ||
-    'daun-teduh-dev-secret-change-in-production-32chars'
+    'zarawana-dev-secret-change-in-production-32chars'
   );
 }
 
@@ -95,14 +95,14 @@ export async function verifyAdminCredentials(
     }
   }
 
-  // 2. Fallback ke .env (default admin@daunteduh.id / admin123)
-  const envEmail = (process.env.ADMIN_EMAIL || 'admin@daunteduh.id').trim().toLowerCase();
+  // 2. Fallback ke .env (default admin@zarawana.id / admin123)
+  const envEmail = (process.env.ADMIN_EMAIL || 'admin@zarawana.id').trim().toLowerCase();
   const envPassword = process.env.ADMIN_PASSWORD || 'admin123';
 
   if (normalizedEmail === envEmail && password === envPassword) {
     return {
       email: envEmail,
-      name: 'Kurator Daun Teduh',
+      name: 'Kurator ZARAWANA',
       role: 'ADMIN',
     };
   }

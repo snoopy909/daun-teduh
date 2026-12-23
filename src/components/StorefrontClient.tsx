@@ -16,7 +16,7 @@ interface StorefrontClientProps {
   initialProducts: ProductDTO[];
 }
 
-const CART_STORAGE_KEY = 'daun_teduh_cart_v1';
+const CART_STORAGE_KEY = 'zarawana_cart_v1';
 
 export default function StorefrontClient({ initialProducts }: StorefrontClientProps) {
   const [products, setProducts] = useState<ProductDTO[]>(initialProducts);

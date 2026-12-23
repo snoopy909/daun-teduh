@@ -174,7 +174,7 @@ export default function CartDrawer({
                         Keranjang masih kosong
                       </p>
                       <p className="mt-1.5 max-w-xs text-sm text-charcoal-muted">
-                        Jelajahi koleksi tanaman hias Daun Teduh dan mulai hadirkan
+                        Jelajahi koleksi tanaman hias ZARAWANA dan mulai hadirkan
                         ketenangan hijau di rumahmu.
                       </p>
                       <button
@@ -372,7 +372,7 @@ export default function CartDrawer({
                     </p>
                     <p className="mt-2 text-sm text-charcoal-muted">
                       Terima kasih, <span className="font-semibold text-charcoal">{completedOrder.customerName}</span>!
-                      Pesananmu sudah tersimpan di sistem Daun Teduh. Lanjutkan konfirmasi ke
+                      Pesananmu sudah tersimpan di sistem ZARAWANA. Lanjutkan konfirmasi ke
                       WhatsApp untuk info pengiriman & pembayaran.
                     </p>
                   </div>

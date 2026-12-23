@@ -35,7 +35,7 @@ export function generateOrderCode(): string {
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   const rand = Math.floor(1000 + Math.random() * 9000);
-  return `DT-${y}${m}${d}-${rand}`;
+  return `ZW-${y}${m}${d}-${rand}`;
 }
 
 export function buildWhatsAppCheckoutUrl(order: OrderDTO): string {
@@ -53,7 +53,7 @@ export function buildWhatsAppCheckoutUrl(order: OrderDTO): string {
     .join('\n');
 
   const lines = [
-    'Halo *Daun Teduh* 🌿, saya ingin mengonfirmasi pesanan tanaman hias saya:',
+    'Halo *ZARAWANA* 🌿, saya ingin mengonfirmasi pesanan tanaman hias saya:',
     '',
     `*Kode Pesanan:* ${order.orderCode}`,
     `*Nama:* ${order.customerName}`,

@@ -82,7 +82,7 @@ export default function AdminDashboardClient() {
   const [storageMode, setStorageMode] = useState<'database' | 'firestore' | 'memory'>('memory');
 
   // Login form
-  const [email, setEmail] = useState('admin@daunteduh.id');
+  const [email, setEmail] = useState('admin@zarawana.id');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
@@ -257,7 +257,7 @@ export default function AdminDashboardClient() {
 
   const handleDeleteProduct = async (product: ProductDTO) => {
     const confirmed = window.confirm(
-      `Yakin ingin menghapus "${product.name}" dari katalog Daun Teduh?`
+      `Yakin ingin menghapus "${product.name}" dari katalog ZARAWANA?`
     );
     if (!confirmed) return;
 
@@ -315,7 +315,7 @@ export default function AdminDashboardClient() {
               </span>
               <div>
                 <h1 className="font-serif text-xl font-semibold text-forest">
-                  Daun Teduh Admin
+                  ZARAWANA Admin
                 </h1>
                 <p className="text-[11px] uppercase tracking-[0.18em] text-sage">
                   Studio Management
@@ -359,7 +359,7 @@ export default function AdminDashboardClient() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@daunteduh.id"
+                placeholder="admin@zarawana.id"
                 className="mt-1.5 w-full rounded-xl border border-forest/15 bg-cream px-4 py-2.5 text-sm text-charcoal focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-light"
               />
             </div>
@@ -405,7 +405,7 @@ export default function AdminDashboardClient() {
           <div className="mt-6 rounded-2xl bg-sage-soft/60 px-4 py-3 text-[11px] text-forest">
             <p className="font-semibold">Akses Default Lokal:</p>
             <p className="mt-0.5 text-charcoal-muted">
-              Email: <code className="font-semibold text-forest">admin@daunteduh.id</code> •
+              Email: <code className="font-semibold text-forest">admin@zarawana.id</code> •
               Password: <code className="font-semibold text-forest">admin123</code>
             </p>
           </div>
@@ -432,7 +432,7 @@ export default function AdminDashboardClient() {
             </Link>
             <div>
               <h1 className="font-serif text-lg font-semibold text-forest sm:text-xl">
-                Dashboard Admin Daun Teduh
+                Dashboard Admin ZARAWANA
               </h1>
               <p className="text-xs text-charcoal-subtle">
                 Masuk sebagai {user.email}

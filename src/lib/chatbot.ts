@@ -44,7 +44,7 @@ function buildSmartFallbackReply(message: string, products: ProductDTO[]): strin
 
   if (mentioned && !q.includes('rekomendasi') && !q.includes('kuning') && !q.includes('kucing')) {
     return [
-      `Halo! Ini detail lengkap untuk **${mentioned.name}** (*${mentioned.latinName}*) di Daun Teduh:`,
+      `Halo! Ini detail lengkap untuk **${mentioned.name}** (*${mentioned.latinName}*) di ZARAWANA:`,
       '',
       `- **Harga:** ${formatRupiah(mentioned.price)} (${mentioned.potSize}) — ${mentioned.stock > 0 ? `Tersedia ${mentioned.stock} pot` : 'Stok sedang kosong'}`,
       `- **Kebutuhan Cahaya:** ${mentioned.lightLevel === 'Low' ? 'Minim – Sedang (cocok indoor)' : mentioned.lightLevel === 'Medium' ? 'Sedang / terang tak langsung' : 'Cahaya terang / teras'}`,
@@ -90,7 +90,7 @@ function buildSmartFallbackReply(message: string, products: ProductDTO[]): strin
     );
 
     return [
-      'Untuk rumah yang ada kucing atau anjing, ini pilihan **100% Pet-Friendly** yang sedang tersedia di Daun Teduh:',
+      'Untuk rumah yang ada kucing atau anjing, ini pilihan **100% Pet-Friendly** yang sedang tersedia di ZARAWANA:',
       '',
       ...lines,
       '',
@@ -111,7 +111,7 @@ function buildSmartFallbackReply(message: string, products: ProductDTO[]): strin
     );
 
     return [
-      'Ruangan ber-AC cenderung lebih kering dan minim sinar langsung. Ini rekomendasi tanaman paling tangguh & cantik untuk kamar ber-AC di **Daun Teduh**:',
+      'Ruangan ber-AC cenderung lebih kering dan minim sinar langsung. Ini rekomendasi tanaman paling tangguh & cantik untuk kamar ber-AC di **ZARAWANA**:',
       '',
       ...lines,
       '',
@@ -184,7 +184,7 @@ function buildSmartFallbackReply(message: string, products: ProductDTO[]): strin
     );
 
     return [
-      'Berikut pilihan tanaman hias paling ramah di kantong yang siap dikirim dari studio **Daun Teduh**:',
+      'Berikut pilihan tanaman hias paling ramah di kantong yang siap dikirim dari studio **ZARAWANA**:',
       '',
       ...lines,
       '',
@@ -200,7 +200,7 @@ function buildSmartFallbackReply(message: string, products: ProductDTO[]): strin
   );
 
   return [
-    'Halo! Saya **Asisten Tanaman Daun Teduh** 🌿 Siap membantu kamu memilih tanaman yang pas untuk ruanganmu atau menjawab kendala perawatan.',
+    'Halo! Saya **Asisten Tanaman ZARAWANA** 🌿 Siap membantu kamu memilih tanaman yang pas untuk ruanganmu atau menjawab kendala perawatan.',
     '',
     'Beberapa koleksi favorit yang sedang tersedia saat ini:',
     ...lines,
@@ -227,17 +227,17 @@ export async function generatePlantAssistantReply(params: {
     const ai = new GoogleGenAI({ apiKey });
     const catalogContext = buildCatalogContext(params.products);
 
-    const systemInstruction = `Kamu adalah "Asisten Tanaman Daun Teduh", kurator botani senior yang ramah, hangat, dan praktis dari studio tanaman hias modern "Daun Teduh" (tagline: "Ruang hidup yang bernapas.").
+    const systemInstruction = `Kamu adalah "Asisten Tanaman ZARAWANA", kurator botani senior yang ramah, hangat, dan praktis dari studio tanaman hias modern "ZARAWANA" (tagline: "Ruang hidup yang bernapas.").
 
 Aturan utama:
 1. Selalu jawab dalam Bahasa Indonesia yang santun, ringkas, dan mudah dipahami pemula.
 2. Gunakan format rapi dengan **teks tebal** untuk nama tanaman/poin penting dan bullet list (- ) agar nyaman dibaca di widget chat.
-3. Saat merekomendasikan tanaman, WAJIB prioritaskan tanaman yang tersedia di KATALOG DAUN TEDUH di bawah ini beserta harga Rupiah-nya yang persis. Jangan mengarang harga atau stok.
+3. Saat merekomendasikan tanaman, WAJIB prioritaskan tanaman yang tersedia di KATALOG ZARAWANA di bawah ini beserta harga Rupiah-nya yang persis. Jangan mengarang harga atau stok.
 4. Jika pengguna bertanya tentang keamanan hewan (kucing/anjing), HANYA rekomendasikan tanaman yang berlabel "Ramah Hewan".
 5. Jika pengguna bertanya soal masalah perawatan (daun menguning, layu, hama, jadwal siram), berikan diagnosa praktis 3-4 poin yang langsung bisa dipraktikkan.
 6. Batasi jawaban maksimal sekitar 180 kata agar enak dibaca di jendela chat.
 
-KATALOG DAUN TEDUH SAAT INI:
+KATALOG ZARAWANA SAAT INI:
 ${catalogContext}`;
 
     const recentHistory = params.history.slice(-8);

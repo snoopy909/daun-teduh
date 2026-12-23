@@ -40,7 +40,7 @@ const CARE_PILLARS = [
   {
     icon: Sparkles,
     title: 'Media Tanam Porous',
-    tip: 'Semua pot Daun Teduh menggunakan racikan sekam bakar, perlite, dan cocopeat berpori agar air mengalir tuntas tanpa menggenangi akar.',
+    tip: 'Semua pot ZARAWANA menggunakan racikan sekam bakar, perlite, dan cocopeat berpori agar air mengalir tuntas tanpa menggenangi akar.',
   },
 ];
 
@@ -80,7 +80,7 @@ const TESTIMONIALS = [
     city: 'Bandung',
     plant: 'Calathea Orbifolia & Palem Parlor',
     quote:
-      'Sebagai pemilik dua kucing, filter "Ramah Hewan" di Daun Teduh bikin tenang saat belanja. Sekarang ruang tamu jauh lebih teduh dan estetik tanpa rasa khawatir.',
+      'Sebagai pemilik dua kucing, filter "Ramah Hewan" di ZARAWANA bikin tenang saat belanja. Sekarang ruang tamu jauh lebih teduh dan estetik tanpa rasa khawatir.',
   },
   {
     name: 'Dina Kusuma',
@@ -165,7 +165,7 @@ export default function EditorialSections({ onOpenChatbot }: EditorialSectionsPr
             <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] border border-forest/10 shadow-botanical-lg">
               <Image
                 src="https://images.unsplash.com/photo-1470058869958-2a77ade41c02?auto=format&fit=crop&w=1200&q=80"
-                alt="Studio botani Daun Teduh dengan koleksi tanaman tropis"
+                alt="Studio botani ZARAWANA dengan koleksi tanaman tropis"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -181,14 +181,14 @@ export default function EditorialSections({ onOpenChatbot }: EditorialSectionsPr
             className="lg:col-span-6"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sage">
-              Tentang Daun Teduh
+              Tentang ZARAWANA
             </p>
             <h2 className="mt-2 font-serif text-3xl font-semibold leading-tight text-forest sm:text-4xl">
               Menghadirkan keteduhan botani ke tengah ritme kota.
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-charcoal-muted sm:text-base">
               Lahir dari kecintaan kami pada arsitektur ruang yang tenang dan iklim
-              tropis Nusantara, <strong>Daun Teduh</strong> bekerja sama langsung dengan
+              tropis Nusantara, <strong>ZARAWANA</strong> bekerja sama langsung dengan
               petani tanaman hias lokal di Lembang dan Bogor.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-charcoal-muted sm:text-base">
@@ -281,7 +281,7 @@ export default function EditorialSections({ onOpenChatbot }: EditorialSectionsPr
                   <Leaf className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-serif text-xl font-semibold">Daun Teduh</p>
+                  <p className="font-serif text-xl font-semibold">ZARAWANA</p>
                   <p className="text-[11px] uppercase tracking-[0.2em] text-sage-light">
                     Botanical Studio
                   </p>
@@ -345,7 +345,7 @@ export default function EditorialSections({ onOpenChatbot }: EditorialSectionsPr
           </div>
 
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-cream/15 pt-6 text-xs text-sage-light/80 sm:flex-row">
-            <p>© {new Date().getFullYear()} Daun Teduh Botanical Studio. Seluruh hak cipta dilindungi.</p>
+            <p>© {new Date().getFullYear()} ZARAWANA Botanical Studio. Seluruh hak cipta dilindungi.</p>
             <p>Dirancang dengan ketenangan untuk ruang hidup yang bernapas.</p>
           </div>
         </div>

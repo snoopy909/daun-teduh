@@ -50,7 +50,7 @@ export default function Navbar({
           </span>
           <div className="leading-tight">
             <span className="block font-serif text-xl font-semibold tracking-tight text-forest">
-              Daun Teduh
+              ZARAWANA
             </span>
             <span className="hidden text-[10px] font-medium uppercase tracking-[0.2em] text-sage sm:block">
               Botanical Studio

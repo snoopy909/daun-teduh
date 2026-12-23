@@ -30,7 +30,7 @@ function createSampleOrders(): OrderDTO[] {
   return [
     {
       id: 'ord-sample-1',
-      orderCode: 'DT-261222-1042',
+      orderCode: 'ZW-261222-1042',
       customerName: 'Nadia Pramesti',
       whatsapp: '081288901234',
       address: 'Jl. Kemang Raya No. 48, Jakarta Selatan',
@@ -58,7 +58,7 @@ function createSampleOrders(): OrderDTO[] {
     },
     {
       id: 'ord-sample-2',
-      orderCode: 'DT-261222-1049',
+      orderCode: 'ZW-261222-1049',
       customerName: 'Raka Mahendra',
       whatsapp: '085611223344',
       address: 'Jl. Progo No. 12, Citarum, Bandung',

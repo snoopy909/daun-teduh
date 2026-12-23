@@ -62,7 +62,7 @@ const jakarta = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Daun Teduh — Botanical Studio | Ruang Hidup yang Bernapas',
+  title: 'ZARAWANA — Botanical Studio | Ruang Hidup yang Bernapas',
   description:
     'Katalog dan studio tanaman hias indoor & outdoor modern Indonesia. Temukan Monstera, Calathea, Lidah Mertua, hingga tanaman ramah hewan lengkap dengan panduan rawat dan Asisten Tanaman AI.',
   keywords: [
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     'Monstera Deliciosa',
     'Calathea Orbifolia',
     'tanaman ramah hewan',
-    'Daun Teduh',
+    'ZARAWANA',
   ],
 };
 

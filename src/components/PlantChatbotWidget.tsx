@@ -23,7 +23,7 @@ const INITIAL_WELCOME: ChatMessage = {
   id: 'welcome-msg',
   role: 'assistant',
   content:
-    'Halo! Saya **Asisten Tanaman Daun Teduh** 🌿\nTanyakan apa saja—mulai dari rekomendasi tanaman untuk kamar ber-AC, pilihan ramah kucing/anjing, hingga solusi daun menguning.',
+    'Halo! Saya **Asisten Tanaman ZARAWANA** 🌿\nTanyakan apa saja—mulai dari rekomendasi tanaman untuk kamar ber-AC, pilihan ramah kucing/anjing, hingga solusi daun menguning.',
   timestamp: new Date().toISOString(),
 };
 
@@ -190,7 +190,7 @@ export default function PlantChatbotWidget({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.88, y: 20 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            aria-label="Asisten Tanaman AI Daun Teduh"
+            aria-label="Asisten Tanaman AI ZARAWANA"
             className="mb-3.5 flex h-[540px] max-h-[80vh] w-[calc(100vw-2.5rem)] max-w-[390px] flex-col overflow-hidden rounded-3xl border border-forest/15 bg-cream shadow-2xl"
           >
             {/* Header */}
@@ -205,7 +205,7 @@ export default function PlantChatbotWidget({
                   </h3>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-sage-light">
                     <Sparkles className="h-3 w-3 text-terracotta-light" />
-                    Kurator Botani • Daun Teduh
+                    Kurator Botani • ZARAWANA
                   </p>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import { INITIAL_PRODUCTS } from '../src/lib/initial-products';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌿 Memulai seed database Daun Teduh...');
+  console.log('🌿 Memulai seed database ZARAWANA...');
 
   for (const product of INITIAL_PRODUCTS) {
     await prisma.product.upsert({
@@ -50,19 +50,19 @@ async function main() {
 
   console.log(`✅ ${INITIAL_PRODUCTS.length} tanaman hias berhasil di-seed.`);
 
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@daunteduh.id').toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@zarawana.id').toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
   await prisma.adminUser.upsert({
     where: { email: adminEmail },
     update: {
-      name: 'Kurator Daun Teduh',
+      name: 'Kurator ZARAWANA',
       passwordHash,
     },
     create: {
       email: adminEmail,
-      name: 'Kurator Daun Teduh',
+      name: 'Kurator ZARAWANA',
       passwordHash,
       role: 'ADMIN',
     },
@@ -82,7 +82,7 @@ async function main() {
     if (monstera && lidahMertua) {
       await prisma.order.create({
         data: {
-          orderCode: 'DT-261222-1042',
+          orderCode: 'ZW-261222-1042',
           customerName: 'Nadia Pramesti',
           whatsapp: '081288901234',
           address: 'Jl. Kemang Raya No. 48, Jakarta Selatan',
@@ -111,7 +111,7 @@ async function main() {
     }
   }
 
-  console.log('🌱 Seed Daun Teduh selesai!');
+  console.log('🌱 Seed ZARAWANA selesai!');
 }
 
 main()
